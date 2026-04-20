@@ -7,8 +7,27 @@ export class ParseError extends Error {
   }
 }
 
+function normalizeLabel(label: string | undefined, fallback: string): string {
+  if (!label) {
+    return fallback;
+  }
+
+  const quotedLabel = label.match(/^"(.*)"$/);
+  return quotedLabel ? quotedLabel[1]! : label;
+}
+
 export function parseMermaid(input: string): Graph {
-  const lines = input.split("\n").map(l => l.trim()).filter(l => l.length > 0 && !l.startsWith("%%"));
+  const lines = input
+    .split("\n")
+    .map(l => l.trim())
+    .filter(l => l.length > 0 && !l.startsWith("%%"));
+
+  if (lines[0] === "---") {
+    const metadataEndIndex = lines.slice(1).findIndex(l => l === "---");
+    if (metadataEndIndex !== -1) {
+      lines.splice(0, metadataEndIndex + 2);
+    }
+  }
 
   if (lines.length === 0) {
     throw new Error("Empty input");
@@ -43,9 +62,9 @@ export function parseMermaid(input: string): Graph {
         
         const [, id, label] = nodeMatch;
         if (!nodes.has(id!)) {
-          nodes.set(id!, { id: id!, label: label || id!, width: 0, height: 0 });
+          nodes.set(id!, { id: id!, label: normalizeLabel(label, id!), width: 0, height: 0 });
         } else if (label) {
-          nodes.get(id!)!.label = label;
+          nodes.get(id!)!.label = normalizeLabel(label, id!);
         }
         
         if (prevId) {
@@ -59,9 +78,9 @@ export function parseMermaid(input: string): Graph {
       if (nodeMatch) {
         const [, id, label] = nodeMatch;
         if (!nodes.has(id!)) {
-          nodes.set(id!, { id: id!, label: label || id!, width: 0, height: 0 });
+          nodes.set(id!, { id: id!, label: normalizeLabel(label, id!), width: 0, height: 0 });
         } else if (label) {
-          nodes.get(id!)!.label = label;
+          nodes.get(id!)!.label = normalizeLabel(label, id!);
         }
       } else {
         throw new ParseError(i + 1, `Invalid syntax: "${line}"`, "Only 'A --> B' or 'A[Label]' are supported");
