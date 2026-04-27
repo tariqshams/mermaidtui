@@ -34,6 +34,23 @@ describe("Parser Robustness", () => {
     expect(graph.edges.length).toBe(1);
   });
 
+  test("ignores Mermaid metadata frontmatter", () => {
+    const input = `---
+config:
+  layout: elk
+  elk:
+    mergeEdges: true
+    nodePlacementStrategy: LINEAR_SEGMENTS
+---
+flowchart TB
+    Foo["Foo Label"] --> Bar["Bar Label"]`;
+    const graph = parseMermaid(input);
+    expect(graph.direction).toBe("TB");
+    expect(graph.nodes.get("Foo")?.label).toBe("Foo Label");
+    expect(graph.nodes.get("Bar")?.label).toBe("Bar Label");
+    expect(graph.edges).toEqual([{ from: "Foo", to: "Bar" }]);
+  });
+
   test("throws ParseError for invalid syntax", () => {
     const input = `flowchart LR
     A --- B`;
