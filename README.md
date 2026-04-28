@@ -14,8 +14,8 @@ Written in TypeScript.
 - **Deterministic Layout**: Grid-based layout engine that prioritizes readability.
 - **Zero Heavy Dependencies**: No Mermaid internals, no Chromium/Puppeteer, no SVG conversion.
 
-## Supported Syntax (v0.0.5)
-Currently v0.0.5 supports a robust subset of flowcharts:
+## Supported Syntax (v0.0.6)
+Currently v0.0.6 supports a robust subset of flowcharts:
 
 ```mermaid
 flowchart LR
